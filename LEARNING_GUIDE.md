@@ -13,3 +13,8 @@ ingestion/index.py checks access, splits at headings, caps chunks at 1,600 chara
 ## 3 · Retrieve evidence and stream grounded answers
 
 app/rag.py embeds a question, filters Qdrant by technology and keeps up to four matches. Cosine compares vector directions. Local search uses word counts with a title boost, so synonyms are harder. prompt separates instructions from JSON evidence. grounded waits for a full line before validating references. IDs resolve only to retrieved pages. A valid reference cannot prove a claim is accurate. How would you measure hallucinations? Try a wrong claim with a valid ID and inspect the result.
+
+
+## 4 · Implement the streaming API
+
+app/schemas.py bounds inputs. main.py checks request size and rates before dispatch. stream sends JSON events over SSE, with a completion marker or a safe error. Only first-turn Q&A is cached for five minutes, up to 128 entries. Process-local limits reset on restart. Why exclude reviews from the cache? Submit a test twice, then lower REQUESTS_PER_MINUTE and observe HTTP 429.

@@ -1,0 +1,62 @@
+{
+  "Lists and comprehensions": {
+    "task": "Build a list of squares of the even integers from 0 to 5.",
+    "hint": "Filter on the input before squaring.",
+    "solution": "[x*x for x in range(6) if x % 2 == 0]"
+  },
+  "Generators and yield": {
+    "task": "Write an iterator function that yields the integers 0 through 4 lazily.",
+    "hint": "Use a loop inside a generator function.",
+    "solution": "def numbers():\n    for i in range(5):\n        yield i"
+  },
+  "Exception handling": {
+    "task": "Convert a string to an integer and return None if the input is malformed.",
+    "hint": "Catch the specific conversion error.",
+    "solution": "def parse(value: str):\n    try:\n        return int(value)\n    except ValueError:\n        return None"
+  },
+  "Joining tables": {
+    "task": "List every customer ID and matching order IDs, including customers without orders. Use customers(id) and orders(id, customer_id).",
+    "hint": "Which table must always contribute a row?",
+    "solution": "SELECT c.id, o.id FROM customers c\nLEFT JOIN orders o ON c.id = o.customer_id;"
+  },
+  "Aggregates and GROUP BY": {
+    "task": "Find teams with more than two players using players(team). Return each team with its count.",
+    "hint": "Filter after grouping.",
+    "solution": "SELECT team, COUNT(*) FROM players\nGROUP BY team HAVING COUNT(*) > 2;"
+  },
+  "Transactions": {
+    "task": "Write a transaction that updates accounts(id, balance) for id 1 to 20, then cancels the update.",
+    "hint": "End the transaction without committing.",
+    "solution": "BEGIN;\nUPDATE accounts SET balance = 20 WHERE id = 1;\nROLLBACK;"
+  },
+  "Rebase branches": {
+    "task": "Write the command to replay your current feature branch on top of main.",
+    "hint": "Name the new base as the argument.",
+    "solution": "git rebase main"
+  },
+  "Merge branches": {
+    "task": "Integrate feature into the checked-out main branch without replaying commits.",
+    "hint": "Use the other branch as the argument.",
+    "solution": "git merge feature"
+  },
+  "Restore files": {
+    "task": "Unstage notes.txt while keeping the edits in your working tree.",
+    "hint": "Target the index only.",
+    "solution": "git restore --staged notes.txt"
+  },
+  "Dockerfile layers and cache": {
+    "task": "Write a Node Dockerfile that reuses npm ci when only application files change. Assume a lock file.",
+    "hint": "Copy the dependency manifests first.",
+    "solution": "FROM node:24\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . ."
+  },
+  "Volumes": {
+    "task": "Mount a named volume called notes at /data in an Alpine container.",
+    "hint": "Specify the volume name and destination.",
+    "solution": "docker run --mount type=volume,src=notes,dst=/data alpine"
+  },
+  "Multi-stage builds": {
+    "task": "Write two Alpine stages. Create /out in the first and copy it into the second.",
+    "hint": "Give the first stage a name.",
+    "solution": "FROM alpine AS builder\nRUN touch /out\nFROM alpine\nCOPY --from=builder /out /out"
+  }
+}

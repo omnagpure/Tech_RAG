@@ -11,3 +11,8 @@ Added 12 allowlisted pages and original offline notes, HTML extraction, deduplic
 ## 3 · Retrieve evidence and stream grounded answers
 
 Ten tests passed. Coverage includes out-of-scope queries, known injection patterns, invalid links, split citations and prompt boundaries. Cloud score cutoff 0.5 is provisional pending live evaluation.
+
+
+## 4 · Implement the streaming API
+
+13 tests passed. All seven routes exercised locally, including validation, CORS preflight, cache replay, reviews and throttling. Reviews are text-only. Offline exercises use a fixed task per topic with difficulty extensions and a self-review reference. No personalized grading offline.

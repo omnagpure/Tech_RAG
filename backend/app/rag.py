@@ -8,6 +8,7 @@ from collections import Counter
 from .catalog import SOURCES, chunk
 from .config import MODEL
 from .providers import GOOGLE, Cloud
+from .study import study
 
 K = 4
 NO_EVIDENCE = "I couldn't find enough evidence in the selected documentation. Try a more specific topic."
@@ -256,6 +257,10 @@ async def answer(cloud, action, data):
         for i, row in enumerate(rows[:2], 1):
             yield {"text": f"[{i}] {row['text']}\n\n"}
         yield {"sources": citations(rows, range(1, min(2, len(rows)) + 1))}
+        return
+    elif rows:
+        yield {"text": study(action, data, rows[0])}
+        yield {"sources": citations(rows, [1])}
         return
     yield {"text": NO_EVIDENCE}
     yield {"sources": []}
