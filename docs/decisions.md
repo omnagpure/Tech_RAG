@@ -1,0 +1,8 @@
+# Engineering decisions · 23 December 2026
+
+Use Python 3.13, Node 24+ and npm. Run Python modules from backend. Format Python with Ruff and TypeScript with Prettier. Prefer typed requests, pure transformations and injected network clients. Keep provider credentials in server environment variables.
+
+* [Gemini prices](https://ai.google.dev/gemini-api/docs/pricing) list free standard text input/output on gemini-3.5-flash-lite and free gemini-embedding-2. Use an unbilled project. [Quotas](https://ai.google.dev/gemini-api/docs/rate-limits) depend on the project. Check active RPM, TPM and daily limits in AI Studio before indexing. Never send confidential code or personal information. Free-tier inputs can be used for product improvement.
+* [Qdrant Free](https://qdrant.tech/cloud/) lists 0.5 vCPU, 1 GB RAM, 4 GB disk. Card verification may be required. Idle clusters can suspend after a week and disappear after four. Use HTTPS 443 and cosine similarity with 768 dimensions.
+* [Vercel Hobby](https://vercel.com/docs/plans/hobby) suits personal noncommercial static hosting, with 100 GB fast transfer and 1M CDN requests. [Hugging Face](https://huggingface.co/docs/hub/spaces-overview) requires a paid plan to create Docker Spaces despite free CPU Basic hardware. [Render Free](https://render.com/docs/free) is a fallback with 750 shared monthly hours and 15-minute idle sleep. Keep all plans free. Provider eligibility, live models and remaining quotas require account checks.
+* The cloud pipeline uses async HTTPX REST clients to keep dependencies small. Local mode offers transparent lexical retrieval and study materials for offline development. It never impersonates Gemini. No paid fallback.

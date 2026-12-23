@@ -1,0 +1,3 @@
+## 1 · Set up the React and FastAPI application
+
+Local acceptance passed. Pytest passed one health test, the TypeScript production build succeeded, and Uvicorn, Vite and the Vite health proxy returned HTTP 200. See docs/decisions.md for free plan checks. No provider credentials or external shell network available. npm installed from cached packages.
