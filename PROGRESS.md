@@ -32,3 +32,9 @@ The parser now checks each ID in grouped citations and ranges, separates inline 
 ## Citation placement
 
 The cloud question reached generation but the validator stopped at the opening line. The full response was unavailable. The stream now holds introductory text until a valid source appears in prose. A completed answer with no citations can trigger one more generation request using the same evidence. Unknown IDs still fail and insufficient evidence skips retries. All 23 focused RAG tests passed locally. The live query remains pending.
+
+## Live RAG verification passed for Git rebase
+
+Qdrant returned all 210 expected IDs from 12 official pages. The query-only run asked “How do I abort an in-progress Git rebase?” and Gemini returned `git rebase --abort`. Citations [3] and [1] both resolved to the [official Git rebase documentation](https://git-scm.com/docs/git-rebase). These are passage IDs on a single page.
+
+This check used the cloud pipeline directly, independent of the default local API mode. It verified one command and source. Coverage across other topics, latency, the deployed API and the browser workflow remain unverified.

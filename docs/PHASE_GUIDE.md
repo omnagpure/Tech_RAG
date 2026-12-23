@@ -336,7 +336,7 @@ I plan to index documentation ahead of time, retrieve a small number of relevant
 
 ## Phase 2 — Documentation ingestion
 
-**Goal:** Prepare official documentation for search before anyone asks a question. The [Phase 2 commit](https://github.com/omnagpure/Tech_RAG/commit/2404d5fb6fb97d9dd33b618f0d617cb2b5ed319d) contains the indexer. Live indexing and retrieval in Qdrant are still pending.
+**Goal:** Prepare official documentation for search before anyone asks a question. The [Phase 2 commit](https://github.com/omnagpure/Tech_RAG/commit/2404d5fb6fb97d9dd33b618f0d617cb2b5ed319d) contains the indexer. Qdrant confirmed all 210 expected chunk IDs across the 12 pages.
 
 ### 1. What problem are we solving?
 
@@ -450,7 +450,7 @@ python -m ingestion.index
 | Existing API health test | Passed |
 | Section extraction on sample HTML | Passed |
 | Resume after 16 of 17 chunks in a test store | Passed |
-| Live indexing and retrieval | Pending |
+| Live indexing and retrieval | 210/210 IDs verified. Git query passed. |
 
 ### 11. Interview preparation
 
@@ -473,7 +473,7 @@ Before expanding beyond 12 pages, check whether “cancel a rebase” finds the 
 
 ## Phase 3 — The RAG pipeline
 
-**Goal.** Find relevant documentation for a question and generate an answer the reader can check. The [Phase 3 commit](https://github.com/omnagpure/Tech_RAG/commit/50015fea317c1c5148d618d7da9f7a030a5f67be) implements this flow in `backend/app/rag.py`. The Git example below illustrates the design. Live Gemini and Qdrant results are pending.
+**Goal.** Find relevant documentation for a question and generate an answer the reader can check. The [Phase 3 commit](https://github.com/omnagpure/Tech_RAG/commit/50015fea317c1c5148d618d7da9f7a030a5f67be) implements this flow in `backend/app/rag.py`. The Git example below comes from a live Gemini and Qdrant check.
 
 ### 1. What happens when someone asks a question?
 
@@ -520,7 +520,7 @@ The backend also checks the source URL, technology and expected chunk ID. It ski
 
 Suppose the first retrieved passage describes the abort option. An illustrative answer would be “[1] To cancel an in-progress rebase, run `git rebase --abort`.” The backend maps [1] to the stored URL for the [Git rebase manual](https://git-scm.com/docs/git-rebase).
 
-`generate()` reads the streamed Gemini response. `grounded()` waits for a complete line so a citation split across network messages can be checked before display. This can delay the first visible text. `validate_line()` rejects unknown numeric references and unexpected links in prose.
+`generate()` reads the streamed Gemini response. `grounded()` checks complete lines and holds opening text until a valid citation appears. An uncited answer can trigger one more generation using the same passages. `validate_line()` rejects unknown numeric references and unexpected links in prose.
 
 **What does this guarantee?** The source number points to a retrieved passage. A real citation can still accompany an incorrect claim. Evaluating whether each passage actually supports the answer is a separate task.
 
@@ -537,7 +537,7 @@ If no valid passage remains or Gemini returns `INSUFFICIENT`, the pipeline retur
 
 The Phase 3 checkpoint recorded **10 passing tests across the project**, including the earlier tests. The new checks covered technology filtering, unsupported questions, selected injection patterns, prompt separation, invented references and split citations.
 
-Live retrieval relevance, the best threshold, Gemini answer quality and response times remain unverified. The local results cannot establish cloud performance.
+One live cloud query passed the command and source check. Broader answer quality, the best retrieval threshold and response times remain unmeasured.
 
 ### 8. Interview preparation
 
