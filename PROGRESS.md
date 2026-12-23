@@ -22,3 +22,9 @@ Ten tests passed. Coverage includes out-of-scope queries, known injection patter
 The first live run processed all 12 official pages into 210 unique chunks. Qdrant acknowledged 96 writes before Gemini Embedding 2 returned HTTP 429. The original log did not identify the quota window. An unchanged corpus has 114 chunks remaining. Readback of all IDs and a live cited answer are pending.
 
 Offline indexing now waits 15 seconds between new batches, honors numeric retry hints with bounded retries and stops on recognized daily limits. Four focused offline tests passed. No quota increase or paid fallback was enabled.
+
+## Live index verified, first answer pending
+
+The resumed run found 96 existing points and wrote the remaining 114. Qdrant returned all 210 expected IDs across 12 pages. The first Git rebase answer failed citation validation. Its exact marker was not logged, so the cause is unconfirmed.
+
+The parser now checks each ID in grouped citations and ranges, separates inline code from citation markers and reports invalid numeric markers in diagnostics. The prompt lists the permitted IDs. All 14 focused RAG tests passed locally. A fresh cloud question is required to verify the answer and official citation.

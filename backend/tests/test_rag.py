@@ -52,3 +52,26 @@ def test_split_citation():
     rows = local_search("sql", "joins")
     output = asyncio.run(events(grounded(tokens(), rows)))
     assert output[-1]["sources"][0]["url"] == rows[0]["url"]
+
+
+@pytest.mark.parametrize("ending", ["", "\n"])
+def test_grouped_citations_and_code(ending):
+    async def tokens():
+        yield "[1, "
+        yield "2] Example `items[0]`.\nMore [ 1-2 ]" + ending
+
+    rows = [local_search("git", topic)[0] for topic in ("merge", "restore")]
+    output = asyncio.run(events(grounded(tokens(), rows)))
+    assert output[0]["text"] == "[1] [2] Example `items[0]`.\n"
+    assert output[1]["text"] == "More [1] [2]" + ending
+    assert [s["url"] for s in output[-1]["sources"]] == [r["url"] for r in rows]
+
+
+@pytest.mark.parametrize("marker", ["[1, 3]", "[1-99]", "[2-1]", "[1,]", "[0]"])
+def test_bad_group_rejected_before_display(marker):
+    async def tokens():
+        yield f"[1] Wrong {marker}\n"
+
+    rows = [local_search("git", topic)[0] for topic in ("merge", "restore")]
+    with pytest.raises(ValueError, match="citation"):
+        asyncio.run(anext(grounded(tokens(), rows)))
