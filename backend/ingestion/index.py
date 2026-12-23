@@ -10,6 +10,7 @@ from lxml import html
 
 from app.catalog import SOURCES, chunk
 from app.providers import DIMENSIONS, Cloud
+from ingestion.quota import BATCH_PAUSE, embed_batch
 
 AGENT = "TechLearnIndexer"
 LIMIT = 1600
@@ -110,6 +111,7 @@ async def ensure_collection(cloud):
 
 async def index(cloud, rows):
     written = 0
+    skipped = 0
     for batch in batched(rows, 16):
         stored = await cloud.qdrant(
             "POST",
@@ -121,11 +123,16 @@ async def index(cloud, rows):
             },
         )
         existing = {r["id"] for r in stored}
+        skipped += len(existing)
         pending = [r for r in batch if r["chunk_id"] not in existing]
         if not pending:
             continue
-        vectors = await cloud.embed(
-            [f"title: {r['title']} | text: {r['text']}" for r in pending]
+        if written:
+            await asyncio.sleep(BATCH_PAUSE)
+        elif skipped:
+            print(f"Resuming after {skipped} existing points.", flush=True)
+        vectors = await embed_batch(
+            cloud, [f"title: {r['title']} | text: {r['text']}" for r in pending]
         )
         points = [
             {"id": r["chunk_id"], "vector": v, "payload": r}
@@ -133,7 +140,7 @@ async def index(cloud, rows):
         ]
         await cloud.qdrant("PUT", "/points?wait=true", {"points": points})
         written += len(points)
-        print("Indexed", written)
+        print(f"Indexed {written + skipped}/{len(rows)} ({written} new)", flush=True)
     return written
 
 
