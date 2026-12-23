@@ -8,3 +8,8 @@ Vite serves frontend/src/main.tsx. Its development proxy sends /health to backen
 ## 2 · Index official documentation
 
 ingestion/index.py checks access, splits at headings, caps chunks at 1,600 characters and deduplicates by technology and content hash. A UUID identifies a versioned section. index checks stored IDs before paying the quota cost of embedding a batch. app/providers.py turns each title and passage into 768 numbers representing meaning. Short passages improve precision but can lose context. How would you refresh a changed page without retaining old facts? Change one paragraph in test_index.py and check which ID changes.
+
+
+## 3 · Retrieve evidence and stream grounded answers
+
+app/rag.py embeds a question, filters Qdrant by technology and keeps up to four matches. Cosine compares vector directions. Local search uses word counts with a title boost, so synonyms are harder. prompt separates instructions from JSON evidence. grounded waits for a full line before validating references. IDs resolve only to retrieved pages. A valid reference cannot prove a claim is accurate. How would you measure hallucinations? Try a wrong claim with a valid ID and inspect the result.
