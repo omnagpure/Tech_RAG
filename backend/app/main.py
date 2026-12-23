@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+
 from .config import MODE
 
 app = FastAPI(title="TechLearn AI")

@@ -3,3 +3,8 @@
 ## 1 · Set up the React and FastAPI application
 
 Vite serves frontend/src/main.tsx. Its development proxy sends /health to backend/app/main.py. app/config.py reads server-only settings. Keeping the browser separate makes static hosting inexpensive at the cost of configuring CORS in production. Why keep keys out of Vite variables? Inspect the built JavaScript and try changing the server origin.
+
+
+## 2 · Index official documentation
+
+ingestion/index.py checks access, splits at headings, caps chunks at 1,600 characters and deduplicates by technology and content hash. A UUID identifies a versioned section. index checks stored IDs before paying the quota cost of embedding a batch. app/providers.py turns each title and passage into 768 numbers representing meaning. Short passages improve precision but can lose context. How would you refresh a changed page without retaining old facts? Change one paragraph in test_index.py and check which ID changes.

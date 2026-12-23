@@ -1,0 +1,86 @@
+[
+  {
+    "technology": "python",
+    "version": "3.13",
+    "title": "Lists and comprehensions",
+    "url": "https://docs.python.org/3.13/tutorial/datastructures.html",
+    "note": "List comprehensions build a new list from an iterable. The expression comes first, then the loop and an optional filter. For example, `[x*x for x in range(6) if x % 2 == 0]` produces `[0, 4, 16]`. Use a regular loop for complex steps or side effects."
+  },
+  {
+    "technology": "python",
+    "version": "3.13",
+    "title": "Generators and yield",
+    "url": "https://docs.python.org/3.13/tutorial/classes.html",
+    "note": "A generator function uses `yield` to produce one value at a time. Calling it returns an iterator. Each `next()` resumes the suspended function with its local variables intact. Iteration ends when the function returns. A generator expression can avoid allocating an entire list."
+  },
+  {
+    "technology": "python",
+    "version": "3.13",
+    "title": "Exception handling",
+    "url": "https://docs.python.org/3.13/tutorial/errors.html",
+    "note": "Use `try` around the operation that may fail. Catch a specific exception such as `ValueError` with `except`. The optional `else` runs after a successful try block. `finally` runs during exit even when an exception propagates, making it useful for cleanup."
+  },
+  {
+    "technology": "sql",
+    "version": "17",
+    "title": "Joining tables",
+    "url": "https://www.postgresql.org/docs/17/tutorial-join.html",
+    "note": "An INNER JOIN keeps matching pairs. A LEFT JOIN also returns unmatched rows from the left table with NULLs for the right columns. `SELECT a.id, b.name FROM a LEFT JOIN b ON a.id = b.a_id` keeps every a row, including those without a match."
+  },
+  {
+    "technology": "sql",
+    "version": "17",
+    "title": "Aggregates and GROUP BY",
+    "url": "https://www.postgresql.org/docs/17/tutorial-agg.html",
+    "note": "GROUP BY partitions rows for aggregates such as COUNT or AVG. WHERE filters input rows before grouping. HAVING filters groups after aggregation. `SELECT team, COUNT(*) FROM players GROUP BY team HAVING COUNT(*) > 2` finds teams with at least three players."
+  },
+  {
+    "technology": "sql",
+    "version": "17",
+    "title": "Transactions",
+    "url": "https://www.postgresql.org/docs/17/tutorial-transactions.html",
+    "note": "Transactions group statements into a unit. Start with BEGIN, apply the changes and use COMMIT to make them permanent. ROLLBACK cancels the pending changes. A SAVEPOINT lets you undo part of a transaction without discarding earlier work."
+  },
+  {
+    "technology": "git",
+    "version": "rolling",
+    "title": "Rebase branches",
+    "url": "https://git-scm.com/docs/git-rebase",
+    "note": "Rebase replays commits from the current branch onto a new base. `git rebase main` typically creates replacement commits with new identifiers. Resolve conflicts, stage the fixes and run `git rebase --continue`. Use `git rebase --abort` to cancel a rebase in progress."
+  },
+  {
+    "technology": "git",
+    "version": "rolling",
+    "title": "Merge branches",
+    "url": "https://git-scm.com/docs/git-merge",
+    "note": "Merge integrates another branch into the current branch. `git merge feature` can fast-forward the current branch pointer when its tip is an ancestor of feature. Divergent histories normally produce a merge commit with both tips as parents, preserving the original commits."
+  },
+  {
+    "technology": "git",
+    "version": "rolling",
+    "title": "Restore files",
+    "url": "https://git-scm.com/docs/git-restore",
+    "note": "By default `git restore file.txt` replaces working tree changes with the staged version, which can discard edits. `git restore --staged file.txt` instead resets the index entry to HEAD and leaves working tree edits intact. Use `--source` to choose a different revision."
+  },
+  {
+    "technology": "docker",
+    "version": "rolling",
+    "title": "Dockerfile layers and cache",
+    "url": "https://docs.docker.com/build/cache/",
+    "note": "Docker caches image layers from build instructions. When an instruction or its inputs change, the affected layer and dependent steps must be rebuilt. Copy dependency manifests and install dependencies before copying frequently changing application files to improve cache reuse."
+  },
+  {
+    "technology": "docker",
+    "version": "rolling",
+    "title": "Volumes",
+    "url": "https://docs.docker.com/engine/storage/volumes/",
+    "note": "Volumes are persistent storage managed by Docker. A named volume survives removal of its container. `docker run --mount type=volume,src=notes,dst=/data alpine` mounts the notes volume at /data. Mounting over existing files hides them while mounted."
+  },
+  {
+    "technology": "docker",
+    "version": "rolling",
+    "title": "Multi-stage builds",
+    "url": "https://docs.docker.com/build/building/multi-stage/",
+    "note": "Multi-stage builds use multiple FROM instructions in one Dockerfile. Name a build stage with `AS builder`, then use `COPY --from=builder /out/app /app` in the final stage to include the artifact while leaving build tools behind."
+  }
+]
