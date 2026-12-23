@@ -26,3 +26,7 @@ Read the [detailed guide](docs/PHASE_GUIDE.md) or the [Word copy](docs/TechLearn
 ## 5. Build the developer workspace
 
 App.tsx owns session and panel state. Workspace.tsx collects input and api.ts turns streamed events into partial answers. Markdown.tsx loads only when needed. Panels.tsx groups repeated citation URLs while preserving evidence IDs. In-memory history protects against saving submissions after reload at the cost of losing the session. Why does a response need a done event even after HTTP 200? The detailed answer is in the Phase 5 walkthrough.
+
+## 6. Connect the learning workflows
+
+`run.py` serves the React build and FastAPI together. `api.ts` posts the current task, reads streamed events and checks sources. `history.ts` restores up to 30 sessions per mode in the current tab. The API sees only the last three completed Q&A exchanges. A review searches the documentation using the topic and question, then sends the submission as text for feedback. Why keep history in the tab? It survives refresh without user accounts or a server-side conversation database. It does not sync between devices.

@@ -46,3 +46,13 @@ Built light and dark React workspaces for Ask AI, Interview and Practice. Naviga
 TypeScript and Vite production build passed. Four DOM groups passed using Node and jsdom, also run with FastAPI in local mode for all five POST endpoints. Streaming and failure fixtures tested split UTF-8 data and interrupted responses. All 12 suggestions matched their intended local topic. Local Chromium startup was blocked. [GitHub Actions](https://github.com/omnagpure/Tech_RAG/actions/runs/51317299523) passed browser checks at 320, 390, 768, 1024 and 1440 pixels and captured 25 screenshots. The checks cover horizontal overflow in main containers, keyboard focus, source controls and a local practice review. Manual screenshot review and live cloud UI performance remain unverified.
 
 The offline npm cache lacked Vitest and the shadcn CLI. This phase uses Node's test runner, native controls, Lucide and Tailwind. The Markdown renderer loads on demand. The frontend catalog mirrors the 12 allowed source URLs and needs to stay in sync with the backend until a shared catalog is integrated. Phase 6 awaits design review.
+
+## 6. Feature integration
+
+[Phase 6 code](https://github.com/omnagpure/Tech_RAG/commit/779a201426756fa998895c2c7af4da696aa78ca3) adds one local server for React and FastAPI. From the root, run `python run.py --cloud` to use Gemini and Qdrant, or `python run.py` for local notes. Both serve http://127.0.0.1:8001 after the build. The launcher leaves .env and the existing index unchanged. No public deployment in this phase.
+
+The tab keeps up to 30 sessions per mode with interrupted streams marked for retry. Failed reviews preserve editable input. Cloud review retrieval includes the generated question. Submissions retain indentation and go to the model as text. Provider connection and quota failures produce separate messages.
+
+30 focused backend tests passed, including all five POST routes and a follow-up with simulated provider HTTP traffic. Five frontend test groups passed against FastAPI with local notes and controlled error streams. [GitHub browser checks](https://github.com/omnagpure/Tech_RAG/actions/runs/51319609987) passed all three workflows, including a reload and follow-up, at widths of 320, 390, 768, 1024 and 1440 pixels.
+
+Cloud startup, the home page, health and four technologies were verified on loopback. The shell blocks external provider traffic. The earlier live Git rebase result covers one direct question. Live browser Q&A, interview and practice with real providers remain pending before Phase 7.

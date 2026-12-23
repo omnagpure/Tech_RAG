@@ -711,3 +711,53 @@ The empty workspace needs only the editor and controls. React loads the Markdown
 
 The browser can submit a question and conversation history as JSON in a POST request. The same connection delivers the response in parts. Explicit completion and error events let the UI distinguish a finished answer from an interrupted one.
 
+
+## Phase 6 — Feature integration
+
+### 1. What did we build?
+
+We connected Ask AI, Interview and Practice to the same FastAPI server. One command now starts the app. Your current tab remembers recent sessions after a refresh.
+
+### 2. How do I start it?
+
+From D:\TechRAG, run `python run.py --cloud` and open [TechLearn AI](http://127.0.0.1:8001). Keep the terminal open. The server reads the root .env and uses the existing Qdrant index. Each live request can use provider quota.
+
+Run `python run.py` for local study notes and self-review. Cloud mode means the server is configured for Gemini and Qdrant. A successful answer with sources confirms the request reached them on a fresh server.
+
+### 3. What happens when I ask a question?
+
+Suppose you select Git and ask how to abort a rebase. FastAPI embeds the question, searches the indexed Git documentation, and sends relevant passages to Gemini. The backend checks the citation numbers against those passages. React displays the text and links to the Git manual.
+
+```text
+React → FastAPI → Query embedding → Qdrant
+      → Gemini → Citation checks → Stream to React
+```
+
+### 4. How does a follow-up work?
+
+If you then ask “What does that do?”, the backend can use your previous question to search for the same topic. React sends at most three completed exchanges. Failed or interrupted answers stay out of this context.
+
+### 5. How does feedback work?
+
+Interview generates a question at the chosen difficulty. Practice generates an exercise and can include a hidden hint. For a review, the browser sends the task and your submission separately. The backend searches using the topic and task. Gemini receives the evidence and your submission as text. Your code keeps its indentation and is never executed.
+
+### 6. What happens if the connection drops?
+
+The browser marks an unfinished answer as stopped and allows a retry. If a review fails, you can edit your submission and send it again. Up to 30 sessions stay in the tab’s sessionStorage, with separate lists for local and cloud mode. Unsaved drafts can still be lost on refresh.
+
+### 7. Which files should I remember?
+
+- `run.py` builds React and starts FastAPI on one address.
+- `frontend/src/api.ts` prepares requests and reads the response stream.
+- `frontend/src/history.ts` saves and restores the tab’s sessions.
+- `backend/app/rag.py` retrieves evidence and checks citations.
+
+### 8. Interview preparation
+
+#### Why do we send only three earlier exchanges?
+
+A short history helps resolve follow-ups while limiting the prompt size. Older details may need to be repeated.
+
+#### How did you check the integration?
+
+I tested all five POST routes with FastAPI and exercised the cloud pipeline with simulated provider responses. The earlier live Git rebase check verified one question. A live browser check of all three workflows is still pending.
