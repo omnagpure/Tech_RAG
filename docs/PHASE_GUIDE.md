@@ -333,3 +333,140 @@ I plan to index documentation ahead of time, retrieve a small number of relevant
 **Phase 1 passed its local checks.** Both applications ran locally and the proxy reached FastAPI. Before moving on, try explaining why there are two servers, where the API keys belong and what the health test proves.
 
 **What would you change?** Review the hosting choice, architecture and local setup. Record any revisions here before starting the next walkthrough.
+
+## Phase 2 — Documentation ingestion
+
+**Goal:** Prepare official documentation for search before anyone asks a question. The [Phase 2 commit](https://github.com/omnagpure/Tech_RAG/commit/2404d5fb6fb97d9dd33b618f0d617cb2b5ed319d) contains the indexer. Live indexing and retrieval in Qdrant are still pending.
+
+### 1. What problem are we solving?
+
+Imagine someone asks, **“How do I cancel a Git rebase?”** The relevant instruction occupies only a small part of the Git manual. Preparing searchable sections ahead of time lets us find that passage without fetching the entire manual for each question.
+
+### 2. How does the pipeline work?
+
+```text
+Official pages → Check access → Download HTML → Clean text
+    → Split by section → Attach source details → Remove repeats
+    → Embed missing passages → Store points in Qdrant
+```
+
+The entry point in `backend/ingestion/index.py` calls three functions in order.
+
+```python
+rows = await collect(client)
+await ensure_collection(cloud)
+print("New points:", await index(cloud, rows))
+```
+
+- `collect()` downloads the selected pages and returns unique passages.
+- `ensure_collection()` creates or checks the Qdrant collection and indexes the technology field for filtering.
+- `index()` embeds and stores passages whose IDs are missing.
+
+### 3. Which documentation did we choose?
+
+The source list in `backend/app/sources.json` contains 12 URLs, three per technology. Each row below links to one example.
+
+| Documentation | Selected topics |
+|---|---|
+| [Python 3.13](https://docs.python.org/3.13/tutorial/datastructures.html) | Lists and comprehensions, generators, exceptions |
+| [PostgreSQL 17](https://www.postgresql.org/docs/17/tutorial-join.html) | Joins, aggregate functions, transactions |
+| [Git](https://git-scm.com/docs/git-rebase) | Rebase, merge, restore |
+| [Docker](https://docs.docker.com/engine/storage/volumes/) | Build cache, volumes, multi-stage builds |
+
+Git and Docker use the label `rolling` because their pages change at the same URLs. Local mode uses short study notes. Cloud indexing reads the actual pages.
+
+### 4. How do we collect and clean the text?
+
+The collector reads each site’s `robots.txt`, checks access and spaces out requests. Source licences are listed in `docs/sources.md`. The extractor uses lxml to find the main content, remove menus and scripts, and normalize spacing in prose while keeping internal code indentation.
+
+### 5. What is section-aware chunking?
+
+A **chunk** is a small passage we can search independently. The extractor starts a new chunk at a heading or when adding more text would exceed 1,600 characters.
+
+```python
+if buffer and (heading or len(buffer) + len(text) + 2 > LIMIT):
+    yield chunk(source, title, buffer)
+    buffer = ""
+```
+
+The buffer holds the current passage. The two extra characters account for the blank line between paragraphs. Python’s `yield` returns one chunk and lets the function resume at the next line when the caller requests another.
+
+For example, these two sections of simplified HTML produce two separate chunks.
+
+```html
+<h2>Rebase</h2><p>Replay commits.</p>
+<h2>Abort</h2><pre>git rebase --abort</pre>
+```
+
+The second chunk contains the command. Its heading gives the command context. A very long code block can still be split, so 1,600 characters is a starting point to evaluate.
+
+### 6. What information travels with a chunk?
+
+The `chunk()` function in `backend/app/catalog.py` builds each record. Here is the second record from the example, with shortened identifiers.
+
+| Field | Example value |
+|---|---|
+| technology and version | git, rolling |
+| title | Rebase branches · Abort |
+| url | https://git-scm.com/docs/git-rebase |
+| text | git rebase --abort |
+| content_hash | 91a1493e… |
+| chunk_id | e00b21d6… |
+
+The content hash identifies identical text within a technology. A stable UUID combines the URL, version, title and content hash. The same unchanged section gets the same ID on each run.
+
+### 7. What is an embedding?
+
+An embedding represents text as a list of numbers. The goal is for related phrases such as “cancel a rebase” and “abort a rebase” to have similar vectors. In `backend/app/providers.py`, `Cloud.embed()` requests 768 numbers per passage from Gemini Embedding 2 and checks the returned sizes.
+
+### 8. What does Qdrant store?
+
+A Qdrant point contains an ID, a vector and a payload. The payload holds the original passage and source details for a future citation. The collection uses cosine similarity to compare vector directions. The technology field lets a search focus on Git.
+
+### 9. How does interrupted indexing resume?
+
+```python
+for batch in batched(rows, 16):
+    # Look up the batch IDs in Qdrant first.
+    existing = {r["id"] for r in stored}
+    pending = [r for r in batch if r["chunk_id"] not in existing]
+    if not pending:
+        continue
+```
+
+This excerpt omits the database call that fills `stored`. If 16 of 17 chunks are already saved, the next run embeds only the missing one. It still downloads and parses the pages again. A changed manual needs a fresh collection because old points are not automatically deleted.
+
+### 10. How do we run it, and what was verified?
+
+For live indexing, configure the Gemini key, Qdrant URL and Qdrant key in the private root `.env` file. The following command makes external requests, consumes embedding quota and writes to Qdrant. It is separate from starting FastAPI.
+
+```powershell
+cd D:\TechRAG\backend
+python -m ingestion.index
+```
+
+| Recorded Phase 2 check | Result |
+|---|---|
+| Existing API health test | Passed |
+| Section extraction on sample HTML | Passed |
+| Resume after 16 of 17 chunks in a test store | Passed |
+| Live indexing and retrieval | Pending |
+
+### 11. Interview preparation
+
+#### Why pre-index documentation?
+
+I process the pages once so many questions can reuse the index. I need to refresh it when the source changes.
+
+#### Why use both a hash and a chunk ID?
+
+The hash detects duplicate text. The stable ID tells Qdrant which versioned section has already been stored, so an interrupted run can skip completed work.
+
+#### Why keep the original text if we have vectors?
+
+Vectors help rank passages. The model needs readable evidence, and the user needs a source link to check the answer.
+
+### 12. Decisions to review
+
+Before expanding beyond 12 pages, check whether “cancel a rebase” finds the right passage.
+
