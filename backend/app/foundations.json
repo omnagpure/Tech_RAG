@@ -1,0 +1,122 @@
+[
+  {
+    "technology": "python",
+    "version": "3.13",
+    "title": "Introduction to Python",
+    "url": "https://docs.python.org/3.13/tutorial/appetite.html",
+    "keywords": ["python"],
+    "note": "Python is a high-level, interpreted programming language. Its readable syntax and built-in data structures make it useful for automating tasks, writing scripts and building applications. An interpreter can run a saved program or evaluate statements interactively. For example, you can use Python to rename a collection of files."
+  },
+  {
+    "technology": "python",
+    "version": "3.13",
+    "title": "Variables, numbers, strings and lists",
+    "url": "https://docs.python.org/3.13/tutorial/introduction.html",
+    "keywords": ["variables", "assignment", "types", "numbers", "strings", "integers", "floats", "lists", "print"],
+    "note": "Assignment binds a name to a value. For example, `price = 3` assigns an integer, `ratio = 0.5` a float and `name = 'Ada'` a string. A list such as `scores = [4, 8]` groups values in order. Indexing starts at zero, so `print(scores[0])` displays 4. Lists can be changed in place, while strings are immutable."
+  },
+  {
+    "technology": "python",
+    "version": "3.13",
+    "title": "Defining and calling functions",
+    "url": "https://docs.python.org/3.13/tutorial/controlflow.html",
+    "keywords": ["functions", "def", "parameters", "arguments", "return", "lambda"],
+    "note": "A Python function groups reusable statements under a name. Write `def` followed by its name, parameters in parentheses and a colon. Indent the body. For example, `def double(x): return x * 2` defines a function with one parameter. Calling `double(4)` passes 4 as the argument and returns 8. A function that reaches its end without a return value returns `None`. A lambda expression creates a function from a single expression."
+  },
+  {
+    "technology": "python",
+    "version": "3.13",
+    "title": "Conditions and loops",
+    "url": "https://docs.python.org/3.13/tutorial/controlflow.html",
+    "keywords": ["loops", "range", "break", "continue", "if", "elif", "else", "for", "while", "iteration"],
+    "note": "Use `if`, optional `elif` branches and `else` to choose a block based on conditions. A `for` loop visits items of an iterable in order. For example, `for n in range(3): print(n)` prints 0, 1 and 2 because the stop value is excluded. `break` exits the nearest loop. `continue` skips to its next iteration. A `while` loop repeats while its condition is true."
+  },
+  {
+    "technology": "python",
+    "version": "3.13",
+    "title": "Modules and imports",
+    "url": "https://docs.python.org/3.13/tutorial/modules.html",
+    "keywords": ["modules", "import", "packages"],
+    "note": "A Python module can be a `.py` file containing definitions and statements. `import tools` makes a module named tools available so its function can be called as `tools.run()`. `from tools import run` instead binds the function name directly. Packages organize related modules under a dotted name."
+  },
+  {
+    "technology": "python",
+    "version": "3.13",
+    "title": "Classes and objects",
+    "url": "https://docs.python.org/3.13/tutorial/classes.html",
+    "keywords": ["class", "classes", "object", "oop", "methods", "instances", "inheritance", "init"],
+    "note": "A class defines a type and groups data with methods that act on it. Calling the class creates an instance. Its `__init__` method can set attributes such as `self.name`. In an instance method the first parameter, conventionally named `self`, refers to that instance. Inheritance lets a derived class reuse or override methods of a base class."
+  },
+  {
+    "technology": "python",
+    "version": "3.13",
+    "title": "Tuples, sets and dictionaries",
+    "url": "https://docs.python.org/3.13/tutorial/datastructures.html",
+    "keywords": ["tuples", "sets", "dictionary", "dictionaries", "dict"],
+    "note": "Lists and tuples are ordered sequences. List elements can be replaced, whereas tuple elements cannot be reassigned. A set stores distinct elements without positional indexing. A dictionary maps unique keys to values. For example, `user = {'name': 'Ada'}` stores a value you can read with `user['name']`."
+  },
+  {
+    "technology": "git",
+    "version": "rolling",
+    "title": "Introduction to Git",
+    "url": "https://git-scm.com/docs/git",
+    "keywords": ["git"],
+    "note": "Git is a distributed version control system. It tracks changes to files over time. A local repository keeps project history as commits. Branches let developers work on separate lines of development, and repositories can exchange changes."
+  },
+  {
+    "technology": "git",
+    "version": "rolling",
+    "title": "Repositories, staging and commits",
+    "url": "https://git-scm.com/docs/gittutorial",
+    "keywords": ["repository", "repositories", "init", "clone", "stage", "staging", "add", "commit", "status", "log", "branch"],
+    "note": "Use `git init` to start a repository or `git clone <url>` to copy an existing one. `git status` summarizes changes. `git add README.md` stages the current file content for the next commit. `git commit -m \"Update README\"` records the staged snapshot in history. `git log` lists commits."
+  },
+  {
+    "technology": "sql",
+    "version": "17",
+    "title": "SQL and relational databases",
+    "url": "https://www.postgresql.org/docs/17/tutorial-concepts.html",
+    "keywords": ["sql", "postgresql"],
+    "note": "SQL is a language for working with data in relational databases. PostgreSQL is a relational database management system that supports SQL. A database groups named tables. Each table contains rows with the same set of typed columns. Row order is not guaranteed without an explicit sort."
+  },
+  {
+    "technology": "sql",
+    "version": "17",
+    "title": "Querying tables with SELECT",
+    "url": "https://www.postgresql.org/docs/17/tutorial-select.html",
+    "keywords": ["query", "select", "where", "distinct", "order", "sort", "filtering"],
+    "note": "A SQL `SELECT` lists the columns or expressions to return, `FROM` specifies the table and `WHERE` restricts the rows. For example, `SELECT name FROM students WHERE score >= 80 ORDER BY name` returns qualifying names in sorted order. `SELECT DISTINCT` removes duplicate result rows."
+  },
+  {
+    "technology": "sql",
+    "version": "17",
+    "title": "Keys and constraints",
+    "url": "https://www.postgresql.org/docs/17/ddl-constraints.html",
+    "keywords": ["keys", "constraints", "primary", "foreign", "unique"],
+    "note": "A primary key uniquely identifies each row. Its columns must be unique together and cannot contain nulls. A foreign key requires non-null references to match values in a referenced table, preserving referential integrity. For example, an order can reference a customer's primary key by customer ID."
+  },
+  {
+    "technology": "docker",
+    "version": "rolling",
+    "title": "Docker, images and containers",
+    "url": "https://docs.docker.com/learn/content/what-is-a-container/",
+    "keywords": ["docker", "containers", "images", "isolation"],
+    "note": "Docker helps package and run applications in isolated containers. An image contains the files, software dependencies and configuration needed to start a container. A container is an isolated process running from an image. Multiple containers can share the same underlying image layers while having separate runtime state."
+  },
+  {
+    "technology": "docker",
+    "version": "rolling",
+    "title": "Writing a Dockerfile",
+    "url": "https://docs.docker.com/get-started/docker-concepts/building-images/writing-a-dockerfile/",
+    "keywords": ["dockerfile", "cmd", "workdir", "copy", "from", "run"],
+    "note": "A Dockerfile describes how to build an image. `FROM` selects a starting image, `WORKDIR` sets the working directory, `COPY` adds files and `RUN` executes a build step. `CMD` supplies the default command for the container at runtime."
+  },
+  {
+    "technology": "docker",
+    "version": "rolling",
+    "title": "Docker Compose",
+    "url": "https://docs.docker.com/compose/",
+    "keywords": ["compose", "services"],
+    "note": "Docker Compose defines and manages applications made of multiple containers. A YAML file describes services such as an application and its database, plus their networks and volumes. `docker compose up` creates and starts the services together."
+  }
+]

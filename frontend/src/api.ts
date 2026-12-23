@@ -20,7 +20,7 @@ export async function checkMode(signal: AbortSignal): Promise<Connection> {
 export function requestFor(s: Session, input: string, review: boolean) {
   const { tech: technology, topic, difficulty } = s;
   const history = s.turns
-    .filter((t) => !t.error && !t.pending && t.text)
+    .filter((t) => !t.error && !t.pending && t.text && t.sources.length > 0)
     .slice(-3)
     .map((t) => ({ question: t.input, answer: t.text.slice(0, 1400) }));
   const activity = { technology, topic, difficulty };

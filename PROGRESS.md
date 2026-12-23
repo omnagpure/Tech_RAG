@@ -56,3 +56,11 @@ The tab keeps up to 30 sessions per mode with interrupted streams marked for ret
 30 focused backend tests passed, including all five POST routes and a follow-up with simulated provider HTTP traffic. Five frontend test groups passed against FastAPI with local notes and controlled error streams. [GitHub browser checks](https://github.com/omnagpure/Tech_RAG/actions/runs/51319609987) passed all three workflows, including a reload and follow-up, at widths of 320, 390, 768, 1024 and 1440 pixels.
 
 Cloud startup, the home page, health and four technologies were verified on loopback. The shell blocks external provider traffic. The earlier live Git rebase result covers one direct question. Live browser Q&A, interview and practice with real providers remain pending before Phase 7.
+
+## Phase 6 fix — Introductory Ask AI questions
+
+Reproduced empty sources on the running cloud API for “what is python” and “What is a function in Python?” The original three Python pages cover data structures, classes and exceptions. The old local search also removed technology names before matching. The previous error message did not distinguish a retrieval miss from a model declining to answer.
+
+Added 15 original summaries linked to official documentation across the four technologies. Ask AI matches these by topic alongside existing vector results. They are bundled separately from the 210 Qdrant points. The browser builds an exact citation allowlist from their metadata. A direct question about a technology no longer inherits an unrelated search term and unsourced answers stay out of follow-up prompts.
+
+The production build passed. 34 focused backend tests passed. After adjusting the ranking, 9 related regression cases and all 6 frontend groups passed against local FastAPI. The local preview API and the restarted cloud API both answered “what is python” with the Python tutorial. Cloud mode also returned a cited answer for functions. Live API checks for Python list comprehensions returned a cited interview question and feedback, a practice task with a hint and a cited review with code. One interview review initially failed verification. Resubmission succeeded, and the cause of the intermittent error remains unconfirmed. These were API checks, not live browser tests. Broader topic coverage remains limited.

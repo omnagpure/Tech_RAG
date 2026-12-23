@@ -7,6 +7,7 @@ import {
 } from "./catalog";
 
 type Mode = "local" | "cloud";
+declare const __FOUNDATION_LINKS__: { technology: Tech; url: string }[];
 const key = (mode: Mode) => "techlearn:history:v1:" + mode;
 
 export function validSources(tech: Tech, sources: Turn["sources"]) {
@@ -17,7 +18,10 @@ export function validSources(tech: Tech, sources: Turn["sources"]) {
         Number.isInteger(source.id) &&
         typeof source.title === "string" &&
         typeof source.version === "string" &&
-        technologies[tech].topics.some((t) => t.url === source.url),
+        (technologies[tech].topics.some((t) => t.url === source.url) ||
+          __FOUNDATION_LINKS__.some(
+            (ref) => ref.technology === tech && ref.url === source.url,
+          )),
     )
   );
 }

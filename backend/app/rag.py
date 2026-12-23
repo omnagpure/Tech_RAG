@@ -5,7 +5,7 @@ import math
 import re
 from collections import Counter
 
-from .catalog import SOURCES, chunk
+from .catalog import FOUNDATIONS, SOURCES, chunk
 from .config import MODEL
 from .providers import GOOGLE, Cloud
 from .study import study
@@ -76,6 +76,48 @@ LOCAL = [
     (chunk(s, s["title"], s["note"]), terms(s["title"] + " " + s["note"]))
     for s in SOURCES
 ]
+
+# Small, separately maintained summaries of official introductory sections.
+# Technology names are stop words for normal search, but matter for definitions.
+OVERVIEW = {
+    "basic",
+    "intro",
+    "introduction",
+    "overview",
+    "language",
+    "learn",
+    "beginner",
+    "tell",
+    "define",
+    "meaning",
+    "used",
+    "work",
+    "programming",
+    "what",
+}
+INTRO = [
+    (
+        chunk(s, s["title"], s["note"]),
+        set(s["keywords"]),
+        set(terms(" ".join(s["keywords"]))),
+    )
+    for s in FOUNDATIONS
+]
+
+
+def introductory_passages(technology, query):
+    tokens = set(re.findall(r"[a-z]+", query.lower()))
+    content = set(terms(query)) - OVERVIEW
+    ranked = []
+    for row, keywords, stems in INTRO:
+        if row["technology"] != technology:
+            continue
+        if technology in keywords and not content and tokens & keywords:
+            return [row]
+        matches = content & stems
+        if matches:
+            ranked.append((len(matches), row))
+    return [row for _, row in sorted(ranked, key=lambda item: -item[0])[:2]]
 
 
 def local_search(technology, query):
@@ -276,12 +318,25 @@ async def answer(cloud, action, data):
         history
         and action == "ask"
         and (
-            len(terms(query)) < 2
+            not terms(query)
+            and not re.search(
+                r"\b(python|sql|postgresql|git|docker)\b", query, re.IGNORECASE
+            )
             or re.search(r"\b(it|that|those|them)\b", query, re.IGNORECASE)
         )
     ):
         query += " " + history[-1]["question"]
     rows = await retrieve(cloud, data["technology"], query)
+    if action == "ask" and not INJECTION.search(query):
+        # Keep vector results for more specific questions and comparisons.
+        notes = introductory_passages(data["technology"], query)
+        if rows and terms(rows[0]["title"]).keys() & terms(query).keys():
+            # A section about generators outranks a general list introduction
+            # when the question compares generators with lists.
+            rows = [rows[0], *notes, *rows[1:]]
+        else:
+            rows = notes + rows
+        rows = rows[: K + 1]
     if rows and cloud is not None:
         body = prompt(action, data, rows)
         for attempt in range(2):

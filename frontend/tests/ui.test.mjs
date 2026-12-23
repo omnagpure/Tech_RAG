@@ -292,3 +292,30 @@ test("a failed review keeps the task and lets me edit my submission", async () =
   assert.equal(requests.at(-1).body.submission, "    yield 2");
   assert.equal(document.querySelectorAll(".exchange").length, 2);
 });
+
+test("a new basic question gets a verified source and skips unsupported history", async () => {
+  await click(button("New chat"));
+  stub = () => sse({ text: "No evidence." }, { sources: [] }, { done: true });
+  await input($("#editor"), "lunar orbits");
+  await key("Enter", {}, $("#editor"));
+  await until(() => $(".markdown")?.textContent.includes("No evidence."));
+  const intro = {
+    ...ref,
+    title: "Introduction to Python",
+    url: "https://docs.python.org/3.13/tutorial/appetite.html",
+  };
+  stub = process.env.LOCAL_API
+    ? null
+    : () =>
+        sse(
+          { text: "Python is a programming language [1]." },
+          { sources: [intro] },
+          { done: true },
+        );
+  await input($("#editor"), "what is python");
+  await key("Enter", {}, $("#editor"));
+  await until(() => $(".sources-link"));
+  assert.deepEqual(requests.at(-1).body.history, []);
+  await click($(".sources-link"));
+  assert.equal($(".source-card").href, intro.url);
+});
