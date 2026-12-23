@@ -699,7 +699,7 @@ A skeleton appears while the answer starts. Stop cancels the request. An error o
 
 The TypeScript production build passed. Four DOM test groups covered navigation, Q&A, interview and practice, and stream handling. The local FastAPI run exercised all five POST routes. Simulated events covered partial responses, repeated source URLs and invalid source links.
 
-These tests check behavior. Pixel layout and real browser focus behavior need a browser run. The browser check covers widths from 320 to 1,440 pixels. No public speed measurement was made.
+[Browser checks](https://github.com/omnagpure/Tech_RAG/actions/runs/51317299523) passed at widths of 320, 390, 768, 1,024 and 1,440 pixels using the local backend. They checked keyboard focus, sources, practice review and horizontal overflow, and captured 25 screenshots. Public load time remains unmeasured.
 
 ### 8. Interview preparation
 
