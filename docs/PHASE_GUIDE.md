@@ -470,3 +470,86 @@ Vectors help rank passages. The model needs readable evidence, and the user need
 
 Before expanding beyond 12 pages, check whether “cancel a rebase” finds the right passage.
 
+
+## Phase 3 — The RAG pipeline
+
+**Goal.** Find relevant documentation for a question and generate an answer the reader can check. The [Phase 3 commit](https://github.com/omnagpure/Tech_RAG/commit/50015fea317c1c5148d618d7da9f7a030a5f67be) implements this flow in `backend/app/rag.py`. The Git example below illustrates the design. Live Gemini and Qdrant results are pending.
+
+### 1. What happens when someone asks a question?
+
+Suppose the user selects Git and asks, **“How do I cancel a rebase?”** Phase 2 prepares the searchable passages. Phase 3 uses them at question time.
+
+```text
+Question → Embed query → Search Git passages in Qdrant
+         → Give evidence to Gemini → Check citations
+         → Return answer and source links
+```
+
+**Retrieval** finds relevant passages. **Augmentation** adds those passages to the model’s input. **Generation** turns that evidence into an explanation.
+
+### 2. How does the query become searchable?
+
+The `answer()` function reads the question. For a short follow-up like “How do I cancel it?”, it can include the previous question to clarify what “it” means.
+
+In cloud mode, `retrieve()` asks the same embedding model used during indexing to turn the question into a 768-dimensional vector.
+
+```python
+(vector,) = await cloud.embed(
+    [f"task: question answering | query: {query}"]
+)
+```
+
+The comma unpacks the single vector returned in a batch. The goal is for “cancel a rebase” to match a passage about “abort” even when the wording differs.
+
+### 3. Which passages reach Gemini?
+
+| Qdrant setting | Purpose |
+|---|---|
+| Technology filter | Restrict this search to Git. |
+| K = 4 | Retrieve at most four passages. Fewer can qualify. |
+| Score threshold = 0.5 | Reject weaker matches. This is a provisional similarity cutoff, not a probability. |
+| With payload | Return the text and source details alongside each match. |
+
+The backend also checks the source URL, technology and expected chunk ID. It skips passages matching known prompt-injection patterns.
+
+### 4. How is the prompt constructed?
+
+`prompt()` assigns a number to each passage. The system instruction tells Gemini to use the supplied evidence, cite its numbers and return `INSUFFICIENT` if the material cannot support an answer. The request and passages are separate JSON data. This helps prevent instructions embedded in documentation from taking control of the answer.
+
+### 5. How are citations and streaming handled?
+
+Suppose the first retrieved passage describes the abort option. An illustrative answer would be “[1] To cancel an in-progress rebase, run `git rebase --abort`.” The backend maps [1] to the stored URL for the [Git rebase manual](https://git-scm.com/docs/git-rebase).
+
+`generate()` reads the streamed Gemini response. `grounded()` waits for a complete line so a citation split across network messages can be checked before display. This can delay the first visible text. `validate_line()` rejects unknown numeric references and unexpected links in prose.
+
+**What does this guarantee?** The source number points to a retrieved passage. A real citation can still accompany an incorrect claim. Evaluating whether each passage actually supports the answer is a separate task.
+
+### 6. What happens when evidence is missing?
+
+If no valid passage remains or Gemini returns `INSUFFICIENT`, the pipeline returns a message saying it could not find enough evidence and an empty source list. A malformed citation raises a validation error instead.
+
+| Local Q&A | Cloud Q&A |
+|---|---|
+| Compares word counts and boosts matching headings. | Compares Gemini vectors in Qdrant. |
+| Returns up to two prepared notes. | Generates an answer from up to four retrieved passages. |
+
+### 7. What did we verify?
+
+The Phase 3 checkpoint recorded **10 passing tests across the project**, including the earlier tests. The new checks covered technology filtering, unsupported questions, selected injection patterns, prompt separation, invented references and split citations.
+
+Live retrieval relevance, the best threshold, Gemini answer quality and response times remain unverified. The local results cannot establish cloud performance.
+
+### 8. Interview preparation
+
+#### Why retrieve only four passages?
+
+Four is an initial balance between evidence coverage and prompt size. I would compare retrieval quality and latency at different values before choosing a final limit.
+
+#### How do you reduce hallucinations?
+
+I give the model selected evidence, allow it to decline when evidence is weak and resolve citation numbers to stored URLs. I still need to check whether the claims follow from those passages.
+
+#### Why use an embedding model and a generation model?
+
+The embedding model makes questions and documents comparable for search. The generation model reads the retrieved text and explains it to the user.
+
