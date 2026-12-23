@@ -28,3 +28,7 @@ Offline indexing now waits 15 seconds between new batches, honors numeric retry 
 The resumed run found 96 existing points and wrote the remaining 114. Qdrant returned all 210 expected IDs across 12 pages. The first Git rebase answer failed citation validation. Its exact marker was not logged, so the cause is unconfirmed.
 
 The parser now checks each ID in grouped citations and ranges, separates inline code from citation markers and reports invalid numeric markers in diagnostics. The prompt lists the permitted IDs. All 14 focused RAG tests passed locally. A fresh cloud question is required to verify the answer and official citation.
+
+## Citation placement
+
+The cloud question reached generation but the validator stopped at the opening line. The full response was unavailable. The stream now holds introductory text until a valid source appears in prose. A completed answer with no citations can trigger one more generation request using the same evidence. Unknown IDs still fail and insufficient evidence skips retries. All 23 focused RAG tests passed locally. The live query remains pending.
