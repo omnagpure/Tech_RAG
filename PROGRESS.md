@@ -38,3 +38,11 @@ The cloud question reached generation but the validator stopped at the opening l
 Qdrant returned all 210 expected IDs from 12 official pages. The query-only run asked “How do I abort an in-progress Git rebase?” and Gemini returned `git rebase --abort`. Citations [3] and [1] both resolved to the [official Git rebase documentation](https://git-scm.com/docs/git-rebase). These are passage IDs on a single page.
 
 This check used the cloud pipeline directly, independent of the default local API mode. It verified one command and source. Coverage across other topics, latency, the deployed API and the browser workflow remain unverified.
+
+## 5. Frontend workspace
+
+Built light and dark React workspaces for Ask AI, Interview and Practice. Navigation and sources collapse into drawers at small widths. Includes session search, grouped citation URLs, keyboard shortcuts, copyable highlighted code, skeletons, cancellation and retry. No default backend mode change.
+
+TypeScript and Vite production build passed. Four DOM groups passed using Node and jsdom, also run with FastAPI in local mode for all five POST endpoints. Streaming and failure fixtures tested split UTF-8 data and interrupted responses. All 12 suggestions matched their intended local topic. The sandbox blocked local Chromium startup. Visual checks and live cloud UI performance remain unverified. The browser script targets five viewport sizes.
+
+The offline npm cache lacked Vitest and the shadcn CLI. This phase uses Node's test runner, native controls, Lucide and Tailwind. The Markdown renderer loads on demand. The frontend catalog mirrors the 12 allowed source URLs and needs to stay in sync with the backend until a shared catalog is integrated. Phase 6 awaits design review.

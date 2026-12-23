@@ -22,3 +22,7 @@ app/schemas.py bounds inputs. main.py checks request size and rates before dispa
 ## Phase walkthroughs
 
 Read the [detailed guide](docs/PHASE_GUIDE.md) or the [Word copy](docs/TechLearn-AI-Guide.docx). After each phase explanation, update both copies using the Phase 1 format. Review questions and requested changes before moving on.
+
+## 5. Build the developer workspace
+
+App.tsx owns session and panel state. Workspace.tsx collects input and api.ts turns streamed events into partial answers. Markdown.tsx loads only when needed. Panels.tsx groups repeated citation URLs while preserving evidence IDs. In-memory history protects against saving submissions after reload at the cost of losing the session. Why does a response need a done event even after HTTP 200? The detailed answer is in the Phase 5 walkthrough.

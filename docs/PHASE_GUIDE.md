@@ -640,3 +640,74 @@ Network calls spend time waiting. Async lets the server handle other work during
 
 It keeps a single free instance simple and inexpensive. Each process has its own cache and rate counters, so multiple instances would need coordination for shared limits.
 
+
+## Phase 5 — Frontend design
+
+**Goal.** Build a learning workspace that opens directly on a question editor. The default theme uses a white canvas, a neutral sidebar and blue for actions, focus and selection. Dark mode uses the same spacing and layout.
+
+### 1. How is the interface organized?
+
+`frontend/src/App.tsx` keeps track of the active mode, session, technology and panels. The central workspace expands when a panel closes. On smaller screens, navigation and sources open as dialogs so the editor still has room.
+
+| File in frontend/src | Responsibility |
+|---|---|
+| Workspace.tsx | Question editor, activities, hints and answer review |
+| Panels.tsx | Navigation, session search and grouped source cards |
+| Markdown.tsx | Markdown, syntax highlighting and code copying |
+| api.ts | Request data, cancellation and streamed responses |
+| catalog.ts | Supported technologies, topics and documentation links |
+| style.css and panels.css | Theme colors, spacing and responsive layouts |
+
+### 2. How does Ask AI work?
+
+Selecting a technology updates the suggested questions. A click sends the question. You can also type your own question and press Enter. Shift+Enter inserts a new line.
+
+```text
+Composer → POST /api/ask → Read streamed events
+         → Render text → Attach sources → Confirm completion
+```
+
+The browser keeps recent conversations in memory. Follow-up requests include at most three earlier exchanges. Reloading the page clears those conversations. The theme preference stays on the device.
+
+### 3. How do interview and practice differ?
+
+Both modes start with technology, topic and difficulty. Interview asks for an explanation. Practice accepts code as text and offers an optional hint. The browser never executes a submission. Local mode shows reference material for self-review. Personalized feedback requires the cloud backend.
+
+### 4. Why are some sources grouped together?
+
+Two passages can come from the same page. For example, the live Git rebase answer cited [1] and [3]. The panel groups them by URL, shows both numbers and links to the manual once. The frontend accepts only source pages from the selected technology’s documentation list.
+
+### 5. How does streaming handle failures?
+
+The browser reads a POST response as a stream of JSON events. A network packet can split a character or a JSON object. TextDecoderStream handles split characters, and the event reader holds incomplete messages until the next part arrives.
+
+A skeleton appears while the answer starts. Stop cancels the request. An error or a connection that ends before the done event gives the user a retry option. A failed exchange stays out of the next question’s context.
+
+### 6. Which controls work from the keyboard?
+
+| Shortcut | Action |
+|---|---|
+| / | Focus the editor |
+| Alt + N | New chat |
+| Ctrl or Command + K | Search recent sessions |
+| Alt + B | Toggle navigation |
+| Alt + S | Toggle sources |
+| Ctrl or Command + Enter | Submit an interview answer or solution |
+| Escape | Close a dialog or the sources panel |
+
+### 7. How did we check the interface?
+
+The TypeScript production build passed. Four DOM test groups covered navigation, Q&A, interview and practice, and stream handling. The local FastAPI run exercised all five POST routes. Simulated events covered partial responses, repeated source URLs and invalid source links.
+
+These tests check behavior. Pixel layout and real browser focus behavior need a browser run. The browser check covers widths from 320 to 1,440 pixels. No public speed measurement was made.
+
+### 8. Interview preparation
+
+#### Why load Markdown separately?
+
+The empty workspace needs only the editor and controls. React loads the Markdown renderer on the first response, reducing the initial JavaScript download.
+
+#### Why use a streamed fetch request?
+
+The browser can submit a question and conversation history as JSON in a POST request. The same connection delivers the response in parts. Explicit completion and error events let the UI distinguish a finished answer from an interrupted one.
+

@@ -1,0 +1,517 @@
+/* Practice and interview */
+.activity {
+  max-width: 488px;
+}
+.mode-symbol {
+  width: 48px;
+  height: 48px;
+  background: var(--active);
+  color: var(--accent);
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+.setup {
+  display: grid;
+  gap: 20px;
+}
+.field,
+.setup fieldset,
+.review-editor label {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--body);
+}
+.field {
+  display: grid;
+  gap: 8px;
+}
+.field .technology,
+.select-box select,
+.review-editor textarea {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.field .technology,
+.select-box select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  justify-content: flex-start;
+}
+.field .technology svg:last-of-type {
+  margin-left: auto;
+}
+.select-box {
+  position: relative;
+}
+.select-box select {
+  appearance: none;
+  padding-right: 36px;
+}
+.select-box svg {
+  position: absolute;
+  right: 12px;
+  top: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.difficulty {
+  display: flex;
+  gap: 4px;
+  background: var(--muted-bg);
+  border-radius: 10px;
+  padding: 4px;
+  margin-top: 8px;
+}
+.difficulty label {
+  flex: 1;
+  position: relative;
+  cursor: pointer;
+}
+.difficulty input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.difficulty span {
+  display: block;
+  font-size: 13px;
+  line-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 500;
+  color: var(--muted);
+}
+.difficulty input:checked + span {
+  background: var(--paper);
+  border-color: var(--edge);
+  color: var(--ink);
+}
+.difficulty input:focus-visible + span {
+  outline: 2px solid var(--focus);
+}
+.primary {
+  min-height: 40px;
+  padding: 8px 16px;
+}
+.setup .primary {
+  margin-top: 4px;
+  height: 44px;
+}
+.task-meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.task-meta button {
+  margin-left: auto;
+}
+.review-editor {
+  display: grid;
+  gap: 12px;
+}
+.review-editor textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 104px;
+  max-height: 48vh;
+  padding: 12px;
+  line-height: 1.6;
+}
+.review-editor .code-input {
+  background: var(--rail);
+  font-size: 13px;
+  tab-size: 4;
+}
+details {
+  background: var(--rail);
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+summary svg:last-child {
+  margin-left: auto;
+}
+details[open] summary {
+  margin-bottom: 8px;
+}
+details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+/* Source drawer */
+.docs-panel {
+  width: 304px;
+  height: 100%;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+.panel-heading {
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+.panel-heading .icon {
+  margin-left: auto;
+}
+.docs-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px 20px;
+}
+.docs-content h2,
+.doc-heading {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.docs-content p,
+.search-list p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.doc-heading {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.doc-heading small {
+  font-weight: 400;
+}
+.doc-link,
+.search-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px;
+  color: var(--body);
+  font-size: 13px;
+  border-radius: 8px;
+}
+.doc-link {
+  margin: 0 -8px;
+}
+.doc-link svg,
+.source-card svg,
+.search-list svg:last-child {
+  color: var(--muted);
+}
+.doc-link svg:last-child,
+.source-card svg,
+.search-list svg:last-child {
+  margin-left: auto;
+}
+.source-card {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.source-card:hover {
+  border-color: var(--focus);
+}
+.source-card > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.source-card small {
+  margin-left: 4px;
+}
+.source-card strong {
+  display: block;
+  font-weight: 550;
+  font-size: 14px;
+  margin-top: 8px;
+}
+.source-card p {
+  margin-top: 4px;
+  font-size: 12px;
+}
+dialog {
+  color: var(--ink);
+  border: none;
+  padding: 0;
+  background: var(--paper);
+  outline: none;
+  max-width: 100%;
+  max-height: 100%;
+}
+dialog::backdrop {
+  background: rgb(12 18 30 / 28%);
+}
+dialog.left,
+dialog.right {
+  height: 100dvh;
+  width: min(88vw, 320px);
+}
+dialog.right {
+  margin: 0 0 0 auto;
+}
+dialog.left {
+  margin: 0 auto 0 0;
+}
+dialog :is(.sidebar, .docs-panel) {
+  width: 100%;
+  border: none;
+}
+.dialog-body {
+  height: 100%;
+}
+dialog.popup {
+  width: min(480px, 100% - 32px);
+  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.search-box input {
+  min-width: 0;
+  flex: 1;
+  outline: none;
+}
+.search-box:focus-within {
+  border-color: var(--focus);
+}
+.search-list,
+.shortcuts {
+  max-height: 65dvh;
+  overflow: auto;
+  padding: 12px;
+}
+.search-list button,
+.shortcuts > div {
+  width: 100%;
+  padding: 12px;
+}
+.search-list p {
+  padding: 16px 8px;
+}
+.shortcuts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+}
+.shortcuts kbd {
+  font-size: 12px;
+  border: 1px solid var(--line);
+  background: var(--rail);
+  padding: 0 8px;
+  border-radius: 4px;
+}
+@media (max-width: 1159px) {
+  .welcome,
+  .dock,
+  .thread {
+    width: min(100% - 48px, 680px);
+  }
+  .sidebar:not(dialog .sidebar) {
+    width: 212px;
+  }
+  .sidebar.compact:not(dialog .sidebar) {
+    width: 64px;
+  }
+}
+@media (max-width: 799px) {
+  .topbar {
+    height: 56px;
+    padding: 0 16px 0 12px;
+    gap: 8px;
+  }
+  .breadcrumb {
+    flex: 1;
+  }
+  .breadcrumb > svg:first-child {
+    display: none;
+  }
+  .tools {
+    gap: 12px;
+  }
+  .welcome,
+  .dock,
+  .thread {
+    width: min(100% - 40px, 636px);
+  }
+  .welcome {
+    padding: 32px 0 60px;
+  }
+  .welcome.activity {
+    width: min(100% - 40px, 480px);
+  }
+  .intro h1 {
+    font-size: 26px;
+  }
+  .intro p {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .thread {
+    padding-top: 24px;
+  }
+  .review-editor textarea,
+  .composer textarea,
+  .search-box input,
+  .select-box select {
+    font-size: 16px;
+  }
+  .sidebar-footer {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sidebar .nav-row,
+  .recent-item {
+    height: 44px;
+  }
+  .sidebar .nav-row kbd {
+    display: none;
+  }
+  .handbook {
+    width: 132px;
+    height: 76px;
+  }
+  .suggestions {
+    margin: 24px 0 0;
+  }
+  .technology {
+    min-height: 36px;
+  }
+  .send {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 560px) {
+  .breadcrumb span,
+  .breadcrumb svg {
+    display: none;
+  }
+  .connection {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .panel-toggle {
+    font-size: 12px;
+    gap: 4px;
+    height: 36px;
+  }
+  .intro h1 {
+    font-size: 24px;
+  }
+  .intro {
+    margin-bottom: 24px;
+  }
+  .composer {
+    padding: 12px;
+  }
+  .welcome,
+  .dock,
+  .thread {
+    width: calc(100% - 32px);
+  }
+  .welcome {
+    padding-block: 24px 40px;
+  }
+  .suggestions button {
+    gap: 8px;
+    font-size: 13px;
+    min-height: 48px;
+  }
+  .difficulty span {
+    font-size: 12px;
+  }
+  .review-editor .primary {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .dock p {
+    font-size: 11px;
+  }
+  .user-message {
+    max-width: 95%;
+  }
+}
+@media (max-width: 380px) {
+  .panel-toggle {
+    font-size: 0;
+    gap: 0;
+    width: 36px;
+  }
+  .task-meta {
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 740px) {
+  .welcome {
+    padding-block: 24px 32px;
+  }
+  .handbook {
+    height: 64px;
+    margin-bottom: 12px;
+  }
+  .intro {
+    margin-bottom: 20px;
+  }
+  .suggestions {
+    margin-top: 20px;
+  }
+}
+@media (max-height: 520px) {
+  .handbook,
+  .mode-symbol {
+    display: none;
+  }
+  .sidebar {
+    overflow-y: auto;
+  }
+  .recent {
+    min-height: 100px;
+  }
+  .dock p {
+    display: none;
+  }
+  .composer textarea {
+    max-height: 80px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

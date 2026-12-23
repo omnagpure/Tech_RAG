@@ -1,0 +1,42 @@
+name: Frontend checks
+on:
+  push:
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - run: npm test
+      - run: python -m pip install -r ../backend/requirements.txt
+      - name: Check browser layouts using local study notes
+        run: |
+          TECHLEARN_MODE=local REQUESTS_PER_MINUTE=30 python -m uvicorn app.main:app --app-dir ../backend &
+          api=$!
+          trap 'kill "$api"' EXIT
+          curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:8000/health
+          npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-previews
+          path: frontend/dist/previews
+          retention-days: 7
