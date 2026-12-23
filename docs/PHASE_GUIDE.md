@@ -553,3 +553,90 @@ I give the model selected evidence, allow it to decline when evidence is weak an
 
 The embedding model makes questions and documents comparable for search. The generation model reads the retrieved text and explains it to the user.
 
+
+## Phase 4 — FastAPI backend
+
+**Goal.** Let the frontend ask questions, start interviews and submit solutions through one API. The [Phase 4 commit](https://github.com/omnagpure/Tech_RAG/commit/110639176ddb8842998b243607e76367d83ca41d) connects the routes in `backend/app/main.py` to the RAG pipeline in `rag.py`.
+
+### 1. What happens when you press Send?
+
+Imagine you select Git and ask “How do I cancel a rebase?” The browser sends a POST request to `/api/ask` with a JSON body.
+
+```json
+{
+  "technology": "git",
+  "question": "How do I cancel a rebase?",
+  "history": []
+}
+```
+
+FastAPI checks the request limits and validates the fields. For this first question, it looks for a saved response. If none is available, it calls the answer pipeline and streams the result.
+
+### 2. What are the seven endpoints?
+
+An endpoint is a combination of an HTTP method and a path. Here, GET reads information and POST submits a question, activity or answer.
+
+| Endpoint | Purpose |
+|---|---|
+| GET /health | Report server status and operating mode. |
+| GET /api/technologies | List technologies and topics. |
+| POST /api/ask | Answer a technical question. |
+| POST /api/interview | Generate an interview question. |
+| POST /api/interview/review | Review a submitted answer. |
+| POST /api/practice | Generate a coding task with a hint. |
+| POST /api/practice/review | Review a solution as text without executing it. |
+
+### 3. How does a route call the RAG pipeline?
+
+```python
+@app.post("/api/ask")
+async def ask(request: Request, data: Ask):
+    return stream(request, "ask", data)
+```
+
+The decorator registers the route. The Request object provides access to shared server state. The Ask model describes the expected JSON. The shared stream function selects the action and delivers the response. All five POST routes share this logic.
+
+### 4. How does validation work?
+
+In `backend/app/schemas.py`, Pydantic accepts python, sql, git or docker. A question must contain 2–1,200 characters after trimming. A request may include three previous question-and-answer pairs. The client supplies that history. Invalid fields produce HTTP 422 before the model is called.
+
+### 5. How does caching improve performance?
+
+```python
+cacheable = action == "ask" and not data["history"]
+```
+
+The backend hashes the validated request to identify exact repeats. It keeps up to 128 completed first-turn responses for five minutes each. A cache hit replays the saved events, avoiding new embedding, retrieval and generation calls.
+
+A follow-up such as “How do I cancel it?” could refer to a merge in one conversation and a rebase in another. Requests with history and personalized reviews skip the cache. The cache lives in memory and clears when the server restarts.
+
+### 6. How does streaming work?
+
+The server reuses an asynchronous HTTP client so other requests can make progress while a provider responds. StreamingResponse sends JSON events in Server-Sent Events (SSE) format. The frontend can display text as it arrives, then show sources and mark the answer complete when it receives the done event.
+
+```text
+Success → text events → sources → done
+Failure during generation → error
+```
+
+A stream can start with HTTP 200 and still fail later. The frontend must check the final event before treating the answer as complete. The backend limits generation and retrieval together to 50 seconds.
+
+### 7. How does the API control usage?
+
+- The default limit is 10 POST requests per client IP per minute, shared across the five routes. Excess requests receive HTTP 429 and a Retry-After header.
+- A request body over 24,000 bytes receives HTTP 413. A practice submission also has a separate 6,500-character limit.
+- CORS identifies which frontend origins a browser may allow to read API responses. It does not authenticate callers.
+- Local mode provides prepared questions and references for self-review. Cloud mode is designed to give personalized feedback through Gemini.
+
+**Recorded results.** The Phase 4 checkpoint reported 13 passing tests across the project. Local checks covered all seven routes, request validation, CORS preflight, cache replay and rate limiting. Live cloud quality, public deployment and latency remained unverified.
+
+### 8. Interview preparation
+
+#### Why use asynchronous endpoints?
+
+Network calls spend time waiting. Async lets the server handle other work during those waits. Streaming lets the user start reading while the remaining answer arrives.
+
+#### Why keep the cache in memory?
+
+It keeps a single free instance simple and inexpensive. Each process has its own cache and rate counters, so multiple instances would need coordination for shared limits.
+
