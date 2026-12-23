@@ -1,8 +1,7 @@
-// The local FastAPI server must be running on port 8000. Never use provider keys for screenshots.
+// Run python run.py from the project root. Never use provider keys for screenshots.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright-core";
-import { preview } from "vite";
 
 const sizes = [
   [1440, 900],
@@ -17,9 +16,6 @@ const browser = await chromium.launch({
   channel:
     process.env.CHROME_CHANNEL ||
     (process.platform === "win32" ? "msedge" : "chrome"),
-});
-const server = await preview({
-  preview: { host: "127.0.0.1", port: 4173, strictPort: true },
 });
 try {
   for (const [width, height] of sizes) {
@@ -52,7 +48,7 @@ try {
       );
       await page.screenshot({ path: out + "/" + name + "-" + width + ".png" });
     }
-    await page.goto("http://127.0.0.1:4173");
+    await page.goto("http://127.0.0.1:8001");
     await page.locator(".connection.local").waitFor();
     await capture("home");
     await page.keyboard.press("/");
@@ -67,6 +63,13 @@ try {
     await capture("sources");
     await page.keyboard.press("Escape");
     await page.locator(".docs-panel").waitFor({ state: "hidden" });
+    await page.reload();
+    await page.locator(".sources-link").waitFor();
+    await page.locator("#editor").fill("How does that affect the rebase?");
+    const followUp = page.waitForRequest("**/api/ask");
+    await page.locator("#editor").press("Enter");
+    assert.equal((await followUp).postDataJSON().history.length, 1);
+    await page.locator(".sources-link").nth(1).waitFor();
     await showNav();
     await button("Dark mode").click();
     await button("Practice").click();
@@ -79,11 +82,17 @@ try {
     await showNav();
     await button("Interview").click();
     await capture("interview");
+    await button("Start interview").click();
+    await page
+      .locator(".review-editor textarea")
+      .fill("Rebase replays commits on another base.");
+    await button("Review answer").click();
+    await button("New interview").waitFor();
+    await page.locator(".sources-link").nth(1).waitFor();
     assert.deepEqual(errors, []);
     console.log("Checked", width, height);
     await page.close();
   }
 } finally {
   await browser.close();
-  server.httpServer.close();
 }

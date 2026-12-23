@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - "frontend/**"
+      - "backend/app/**"
+      - "run.py"
       - ".github/workflows/frontend.yml"
   workflow_dispatch:
 permissions:
@@ -25,14 +27,15 @@ jobs:
         with:
           python-version: "3.13"
       - run: npm ci
-      - run: npm test
       - run: python -m pip install -r ../backend/requirements.txt
-      - name: Check browser layouts using local study notes
+      - name: Check all workflows using the local app and study notes
         run: |
-          TECHLEARN_MODE=local REQUESTS_PER_MINUTE=30 python -m uvicorn app.main:app --app-dir ../backend &
+          REQUESTS_PER_MINUTE=50 python ../run.py &
           api=$!
           trap 'kill "$api"' EXIT
-          curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:8000/health
+          export LOCAL_API=http://127.0.0.1:8001
+          curl --retry 30 --retry-delay 1 --retry-connrefused -fsS "$LOCAL_API/health"
+          node --test --test-isolation=none tests/ui.test.mjs
           npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()

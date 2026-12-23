@@ -339,11 +339,13 @@ export function Exchange({
 export function ReviewEditor({
   s,
   submit,
+  initial = "",
 }: {
   s: Session;
   submit: (t: string) => void;
+  initial?: string;
 }) {
-  const [draft, set] = useState("");
+  const [draft, set] = useState(initial);
   const practice = s.mode === "practice";
   function send() {
     if (draft.trim()) submit(draft);

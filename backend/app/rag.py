@@ -128,8 +128,8 @@ async def retrieve(cloud: Cloud | None, technology, query):
 
 TASKS = {
     "ask": "Explain the requested concept clearly and concisely. Include a short fenced code example when useful.",
-    "interview": "Ask a single specific interview question at the requested difficulty. Do not reveal the answer.",
-    "practice": "Give one concrete coding or CLI exercise at this difficulty, with constraints and expected behavior. No solution. End with one line starting HINT: followed by a short optional clue.",
+    "interview": "Ask one short interview question at the requested difficulty. Cite the question itself, even if it is only one sentence. Do not reveal the answer.",
+    "practice": "Give one concise coding or CLI exercise at this difficulty, with constraints and expected behavior. Cite the task before the hint. No solution. End with one plain line starting HINT: followed by a short optional clue.",
     "interview/review": "Evaluate the supplied answer for correctness and completeness, identify mistakes and omissions, then provide a corrected model answer.",
     "practice/review": "Review the submitted code as text. Explain correctness, gaps and edge cases. Give a reference solution in a fenced code block. Never claim it was executed.",
 }
@@ -147,6 +147,7 @@ If evidence cannot support this task, return exactly INSUFFICIENT.
 Otherwise cite each substantive claim, starting with the first sentence.
 Place the supporting [number] after the claim, outside code blocks.
 Use one source number per pair of brackets, separated by spaces.
+Ignore old citation numbers in the request. Numbers refer only to the current evidence.
 Use inline backticks or fenced blocks for code.
 Use Markdown, no URLs, HTML, images or links. Paraphrase, don't copy passages."""
         + f"\nOnly these evidence IDs are available for this answer: {allowed}"
@@ -267,6 +268,9 @@ def citations(rows, ids):
 
 async def answer(cloud, action, data):
     query = data.get("topic") or data["question"]
+    if cloud is not None and action.endswith("/review"):
+        # The generated task may cover a specific subtopic. Keep submissions out of search.
+        query += " " + data["question"]
     history = data.get("history", [])
     if (
         history

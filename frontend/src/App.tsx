@@ -33,6 +33,7 @@ import {
   type Turn,
 } from "./catalog";
 import { checkMode, send, type Connection } from "./api";
+import { interrupt, restore, save } from "./history";
 import { TechIcon } from "./Graphics";
 
 type Overlay = "nav" | "shortcuts" | "search" | "docs" | null;
@@ -63,6 +64,7 @@ export default function App() {
   const mobile = useSmallScreen("(max-width: 799px)");
   const narrow = useSmallScreen("(max-width: 1159px)");
   const controller = useRef<AbortController | null>(null);
+  const interacted = useRef(false);
   const scroller = useRef<HTMLDivElement>(null);
   const { mode, tech, turns } = session;
   const last = turns.at(-1);
@@ -79,10 +81,23 @@ export default function App() {
     const abort = new AbortController();
     setConnection("connecting");
     checkMode(abort.signal).then((result) => {
-      if (!abort.signal.aborted) setConnection(result);
+      if (abort.signal.aborted) return;
+      if (!interacted.current && (result === "cloud" || result === "local")) {
+        const [active, ...other] = restore(result);
+        if (active) {
+          setSession(active);
+          setStored(other);
+        }
+      }
+      setConnection(result);
     });
     return () => abort.abort();
   }, [attempt]);
+  useEffect(() => {
+    if (connection !== "local" && connection !== "cloud") return;
+    // Save once at submission and once at completion, never per streamed line.
+    if (!busy || !last?.text) save(connection, session, stored);
+  }, [connection, session, stored]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     try {
@@ -106,6 +121,7 @@ export default function App() {
   }, [session.id, turns.length]);
 
   function patch(data: Partial<Session>) {
+    interacted.current = true;
     setSession((prev) => ({ ...prev, ...data }));
   }
 
@@ -114,13 +130,13 @@ export default function App() {
     if (next.id === session.id) return;
     controller.current?.abort();
     controller.current = null;
-    const kept = recent.map((s) => ({
-      ...s,
-      turns: s.turns.map((t) =>
-        t.pending ? { ...t, pending: false, error: "Response stopped." } : t,
-      ),
-    }));
-    setStored(kept.slice(0, 30));
+    interacted.current = true;
+    setStored(
+      recent
+        .filter((s) => s.id !== next.id)
+        .slice(0, 29)
+        .map(interrupt),
+    );
     setSelected(null);
     setSession(next);
   }
@@ -217,6 +233,7 @@ export default function App() {
         document.getElementById("editor")?.focus({ preventScroll: true }),
       );
     function update(changes: Partial<Turn>) {
+      if (controller.current !== abort) return;
       setSession((s) => {
         if (s.id !== session.id) return s;
         const items = [...s.turns];
@@ -385,7 +402,15 @@ export default function App() {
                     <Square size={12} />
                     Stop
                   </button>
-                ) : last.error ? null : last.review || !last.sources.length ? (
+                ) : last.error ? (
+                  last.review && (
+                    <ReviewEditor
+                      s={session}
+                      initial={last.input}
+                      submit={(input) => submit(input, true, true)}
+                    />
+                  )
+                ) : last.review || !last.sources.length ? (
                   <button className="primary" onClick={() => start()}>
                     {mode === "practice" ? "New exercise" : "New interview"}
                   </button>

@@ -1,10 +1,5 @@
-import {
-  technologies,
-  splitHint,
-  type Session,
-  type Source,
-  type Turn,
-} from "./catalog";
+import { validSources } from "./history";
+import { splitHint, type Session, type Source, type Turn } from "./catalog";
 
 const base = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 export type Connection = "local" | "cloud" | "offline" | "connecting";
@@ -85,13 +80,7 @@ export async function readEvents(
         }
         if (Array.isArray(data.sources)) {
           const sources: Source[] = data.sources;
-          if (
-            !sources.every(
-              (source) =>
-                Number.isInteger(source.id) &&
-                technologies[s.tech].topics.some((t) => t.url === source.url),
-            )
-          )
+          if (!validSources(s.tech, sources))
             throw Error("Could not verify the source links.");
           hasSources = true;
           update({ sources });

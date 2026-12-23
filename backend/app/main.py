@@ -128,6 +128,12 @@ def stream(request, action, model):
             yield frame({"error": message})
         except (TimeoutError, httpx.TimeoutException):
             yield frame({"error": "The request timed out. Please retry."})
+        except httpx.RequestError:
+            yield frame(
+                {
+                    "error": "Cannot reach Gemini or Qdrant. Check the server connection and retry."
+                }
+            )
         except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError):
             yield frame({"error": "Unable to verify a complete answer. Please retry."})
 

@@ -30,4 +30,10 @@ class Activity(Selection):
 
 class Review(Activity):
     question: str = Field(min_length=2, max_length=4000)
-    submission: str = Field(min_length=1, max_length=6500)
+    # Stripping whitespace can change the meaning of indented Python code.
+    submission: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=False, min_length=1, max_length=6500, pattern=r"\S"
+        ),
+    ]

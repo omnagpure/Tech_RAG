@@ -67,7 +67,10 @@ const sse = (...items) =>
   );
 let stub = null;
 globalThis.fetch = async (path, options) => {
-  if (path === "/health") return Response.json({ mode: "local" });
+  if (path === "/health")
+    return process.env.LOCAL_API
+      ? realFetch(process.env.LOCAL_API + path, options)
+      : Response.json({ mode: "local" });
   const body = JSON.parse(options.body);
   requests.push({ path, body });
   if (stub) return stub(path, options);
@@ -231,6 +234,11 @@ test("streaming, grouped URLs, cut connections and retry", async () => {
   const bytes = new TextEncoder().encode('data: {"text":"[1] Résumé"}\r\n\r\n');
   for (const b of bytes) writer.enqueue(Uint8Array.of(b));
   await until(() => $(".markdown")?.textContent.includes("Résumé"));
+  const snapshot = JSON.parse(
+    window.sessionStorage.getItem("techlearn:history:v1:local"),
+  );
+  assert.equal(snapshot[0].turns[0].text, "");
+  assert.equal(snapshot[0].turns[0].error, "Response stopped.");
   assert.ok(button("Stop response"));
   writer.close();
   await until(() => $(".failure"));
@@ -256,4 +264,31 @@ test("streaming, grouped URLs, cut connections and retry", async () => {
   await click($(".suggestions button"));
   await until(() => $(".failure"));
   assert.match($(".failure").textContent, /verify/);
+});
+
+test("a failed review keeps the task and lets me edit my submission", async () => {
+  await click(button("Practice"));
+  await click(button("New exercise"));
+  stub = () =>
+    sse(
+      { text: "Write a generator. [1]\nHINT: yield" },
+      { sources: [ref] },
+      { done: true },
+    );
+  await click(button("Get exercise"));
+  await until(() => $(".review-editor"));
+  const original = "    yield 1\n";
+  await input($("#editor"), original);
+  stub = () => sse({ error: "Provider quota reached. Try later." });
+  await click(button("Review solution"));
+  await until(() => $(".failure") && $("#editor"));
+  assert.equal($("#editor").value, original);
+  await input($("#editor"), "    yield 2");
+  stub = () =>
+    sse({ text: "Feedback [1]" }, { sources: [ref] }, { done: true });
+  await click(button("Review solution"));
+  await until(() => button("New exercise"));
+  assert.equal(requests.at(-1).body.question, "Write a generator. [1]");
+  assert.equal(requests.at(-1).body.submission, "    yield 2");
+  assert.equal(document.querySelectorAll(".exchange").length, 2);
 });
