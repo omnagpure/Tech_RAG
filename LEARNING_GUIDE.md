@@ -18,3 +18,7 @@ app/rag.py embeds a question, filters Qdrant by technology and keeps up to four 
 ## 4 · Implement the streaming API
 
 app/schemas.py bounds inputs. main.py checks request size and rates before dispatch. stream sends JSON events over SSE, with a completion marker or a safe error. Only first-turn Q&A is cached for five minutes, up to 128 entries. Process-local limits reset on restart. Why exclude reviews from the cache? Submit a test twice, then lower REQUESTS_PER_MINUTE and observe HTTP 429.
+
+## Phase walkthroughs
+
+Read the [detailed guide](docs/PHASE_GUIDE.md) or the [Word copy](docs/TechLearn-AI-Guide.docx). After each phase explanation, update both copies using the Phase 1 format. Review questions and requested changes before moving on.
